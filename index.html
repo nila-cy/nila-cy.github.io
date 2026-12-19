@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nila — Programmer • Developer • Electronics Engineer</title>
+    <meta name="description" content="Personal portfolio of Nila, Programmer, Developer, and Electronics Engineer.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23050811'/><path d='M58 12L22 54h24l-6 34 38-44H54l6-32z' fill='url(%23g)'/><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2338BDF8'/><stop offset='100%25' stop-color='%238B5CF6'/></linearGradient></defs></svg>">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <!-- Custom Morphing Fluid Cursor -->
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
+    <div id="custom-cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
+
+    <!-- 3D Particle Starfield Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Command Palette Search Modal (Cmd + K / Ctrl + K) -->
+    <div id="cmd-palette-backdrop" class="cmd-palette-backdrop hidden">
+        <div class="cmd-palette-modal">
+            <div class="cmd-input-container">
+                <span class="cmd-search-icon">🔍</span>
+                <input type="text" id="cmd-input" placeholder="Type a command or search... (Esc to close)" autocomplete="off">
+                <span class="cmd-badge">ESC</span>
+            </div>
+            
+            <div class="cmd-results" id="cmd-results">
+                <div class="cmd-category">PAGES</div>
+                <div class="cmd-item" data-action="nav" data-target="#about">
+                    <span class="cmd-icon">🏠</span>
+                    <span class="cmd-title">About / Home Page</span>
+                    <span class="cmd-shortcut">#about</span>
+                </div>
+                <div class="cmd-item" data-action="nav" data-target="#projects">
+                    <span class="cmd-icon">📂</span>
+                    <span class="cmd-title">Featured Projects Page</span>
+                    <span class="cmd-shortcut">#projects</span>
+                </div>
+                <div class="cmd-item" data-action="nav" data-target="#skills">
+                    <span class="cmd-icon">🛠️</span>
+                    <span class="cmd-title">Skills Matrix Page</span>
+                    <span class="cmd-shortcut">#skills</span>
+                </div>
+                <div class="cmd-item" data-action="nav" data-target="#terminal">
+                    <span class="cmd-icon">💻</span>
+                    <span class="cmd-title">Terminal Shell Page</span>
+                    <span class="cmd-shortcut">#terminal</span>
+                </div>
+                <div class="cmd-item" data-action="nav" data-target="#contact">
+                    <span class="cmd-icon">📬</span>
+                    <span class="cmd-title">Contact Page</span>
+                    <span class="cmd-shortcut">#contact</span>
+                </div>
+
+                <div class="cmd-category">ACTIONS</div>
+                <div class="cmd-item" data-action="copy-email">
+                    <span class="cmd-icon">📧</span>
+                    <span class="cmd-title">Copy Email Address</span>
+                    <span class="cmd-shortcut">x.nefle@gmail.com</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#about" class="brand-logo">
+                <svg class="logo-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span class="logo-text">NILA<span class="cyan-accent">.dev</span></span>
+            </a>
+            
+            <nav class="nav-links">
+                <a href="#about" class="nav-link active">About</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#skills" class="nav-link">Skills</a>
+                <a href="#terminal" class="nav-link">Terminal</a>
+
+                <!-- 3D Design Switcher Control -->
+                <div class="theme-switcher-dropdown" id="theme-switcher">
+                    <button class="theme-switcher-btn" id="theme-btn" aria-label="Select 3D Design Theme">
+                        <svg class="theme-btn-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a7 7 0 1 0 10 10"></path>
+                        </svg>
+                        <span class="theme-current-name">Cyberpunk HUD</span>
+                        <span class="theme-arrow">▾</span>
+                    </button>
+                    <div class="theme-menu hidden" id="theme-menu">
+                        <div class="theme-menu-header">SELECT 3D DESIGN THEME</div>
+                        <button class="theme-option active" data-theme="cyberpunk">
+                            <span class="t-opt-indicator"></span>
+                            <div class="t-opt-details">
+                                <span class="t-opt-title">1. Cyberpunk HUD</span>
+                                <span class="t-opt-desc">Quantum Vortex Swirl + Cyber Orb Gyro</span>
+                            </div>
+                        </button>
+                        <button class="theme-option" data-theme="synthwave">
+                            <span class="t-opt-indicator"></span>
+                            <div class="t-opt-details">
+                                <span class="t-opt-title">2. Synthwave Tron Grid</span>
+                                <span class="t-opt-desc">Deforming Terrain Waves + Horizon Sun</span>
+                            </div>
+                        </button>
+                        <button class="theme-option" data-theme="constellation">
+                            <span class="t-opt-indicator"></span>
+                            <div class="t-opt-details">
+                                <span class="t-opt-title">3. Quantum Constellation</span>
+                                <span class="t-opt-desc">Laser Beams + Neural Node Repulsion</span>
+                            </div>
+                        </button>
+                        <button class="theme-option" data-theme="hyperspace">
+                            <span class="t-opt-indicator"></span>
+                            <div class="t-opt-details">
+                                <span class="t-opt-title">4. Hyperspace Warp Speed</span>
+                                <span class="t-opt-desc">1,800 Star Tunnel Acceleration Steering</span>
+                            </div>
+                        </button>
+                        <button class="theme-option" data-theme="watermelon">
+                            <span class="t-opt-indicator"></span>
+                            <div class="t-opt-details">
+                                <span class="t-opt-title">6. Watermelon UI (Landing-01)</span>
+                                <span class="t-opt-desc">Electric Lime Glow + 3D Floating Mesh</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="sound-toggle-btn" id="sound-toggle-btn" title="Toggle Web Audio SFX" aria-label="Toggle Synthesizer Sound Effects">
+                    <span id="sfx-status-icon" class="sfx-icon">🔊</span>
+                </button>
+                <button class="cmd-trigger-btn" id="cmd-trigger-btn">
+                    <span>Search</span>
+                    <kbd>⌘K</kbd>
+                </button>
+                <a href="#contact" class="btn btn-nav">Contact</a>
+            </nav>
+
+            <!-- Mobile Hamburger Menu Toggle Button -->
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Mobile Navigation Menu">
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Fullscreen Navigation Drawer Overlay -->
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden" aria-hidden="true">
+        <div class="mobile-drawer-content glass-card">
+            <div class="mobile-drawer-links">
+                <a href="#about" class="mobile-nav-link active">About</a>
+                <a href="#projects" class="mobile-nav-link">Projects</a>
+                <a href="#skills" class="mobile-nav-link">Skills</a>
+                <a href="#terminal" class="mobile-nav-link">Terminal</a>
+            </div>
+            
+            <div class="mobile-drawer-divider"></div>
+
+            <!-- Mobile 3D Theme Switcher -->
+            <div class="mobile-theme-box">
+                <span class="mobile-theme-lbl">⚡ SELECT 3D DESIGN THEME</span>
+                <select id="mobile-theme-select" class="mobile-theme-select">
+                    <option value="cyberpunk" selected>1. Cyberpunk HUD (Vortex Swirl)</option>
+                    <option value="synthwave">2. Synthwave Tron Grid</option>
+                    <option value="constellation">3. Quantum Constellation</option>
+                    <option value="hyperspace">4. Hyperspace Warp Speed</option>
+                    <option value="watermelon">6. Watermelon UI (Lime Glow)</option>
+                </select>
+            </div>
+            
+            <div class="mobile-drawer-actions">
+                <div class="mobile-action-row">
+                    <button class="mobile-action-btn" id="mobile-cmd-btn">
+                        <span>🔍 Search Palette</span>
+                        <kbd>⌘K</kbd>
+                    </button>
+                    <button class="mobile-action-btn" id="mobile-sfx-btn">
+                        <span id="mobile-sfx-icon">🔊</span> Audio SFX
+                    </button>
+                </div>
+                
+                <a href="#contact" class="btn btn-primary mobile-contact-btn">Contact Nila →</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-content">
+
+        <!-- PAGE 1: Nila About / Home Section -->
+        <section id="about" class="page-section active-page">
+            <div class="hero-container">
+                <div class="hero-text-content">
+                    <div class="status-badge">
+                        <span class="live-beacon"></span>
+                        <span class="badge-tag">PROGRAMMER • DEVELOPER</span>
+                        <span>Electronics Engineer</span>
+                    </div>
+                    <h1 class="hero-title">Hi, I'm <span class="gradient-text">Nila</span></h1>
+                    <div class="typing-container">
+                        <span class="terminal-prompt">nila@cyber ~ %</span>
+                        <span id="typing-text" class="typing-text"></span>
+                        <span class="cursor">|</span>
+                    </div>
+                    <p class="hero-description">
+                        I'm Nila — a Programmer, Coder, and Developer with a background in Electronics.
+                        I’m passionate about programming, building intelligent systems, developing creative software,
+                        and turning complex ideas into practical digital experiences.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#projects" class="btn btn-primary"><span>Explore Projects</span> →</a>
+                        <button class="btn btn-secondary" id="cmd-hero-btn"><span>Command Palette</span><kbd class="kbd-badge">⌘K</kbd></button>
+                    </div>
+                    <div class="social-links">
+                        <a href="mailto:x.nefle@gmail.com" class="social-icon" title="Email" aria-label="Email Nila">✉</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="profile-card glass-card">
+                        <div class="pc-head">
+                            <div class="pc-avatar-placeholder">N</div>
+                            <div class="pc-info"><h3>Nila</h3><span class="pc-loc">Programmer • Coder • Developer</span></div>
+                        </div>
+                        <div class="pc-divider"></div>
+                        <div class="pc-fields">
+                            <div class="field-item"><span class="f-lbl">Field</span><span class="f-val">Electronics</span></div>
+                            <div class="field-item"><span class="f-lbl">Focus</span><span class="f-val">Software Development & Intelligent Systems</span></div>
+                            <div class="field-item"><span class="f-lbl">Approach</span><span class="f-val">Creative Engineering • Problem Solving</span></div>
+                            <div class="field-item"><span class="f-lbl">Contact</span><span class="f-val"><a href="mailto:x.nefle@gmail.com" class="c-link">x.nefle@gmail.com</a></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="wm-bento-section">
+                <div class="wm-section-title-wrap">
+                    <span class="wm-section-tag">// WHAT I BUILD</span>
+                    <h2 class="wm-section-title">Ideas Into <span class="gradient-text">Digital Systems</span></h2>
+                </div>
+                <div class="wm-bento-grid">
+                    <div class="wm-bento-card glass-card wm-col-2"><div class="wm-bento-icon">⌨️</div><h3>Software Development</h3><p>Building applications and digital tools with thoughtful architecture, useful features, and a focus on reliable user experiences.</p></div>
+                    <div class="wm-bento-card glass-card wm-col-2"><div class="wm-bento-icon">🧠</div><h3>Intelligent Assistants</h3><p>Exploring agent-based systems that can understand tasks, support workflows, and help automate everyday computer operations.</p></div>
+                    <div class="wm-bento-card glass-card wm-col-2"><div class="wm-bento-icon">🌐</div><h3>Web Platforms</h3><p>Creating interactive platforms, communities, and storefronts with dynamic interfaces and connected services.</p></div>
+                    <div class="wm-bento-card glass-card wm-col-2"><div class="wm-bento-icon">⚡</div><h3>Electronics & Code</h3><p>Combining an electronics background with programming to approach technical challenges from both hardware and software perspectives.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: Nila Projects Section -->
+        <section id="projects" class="page-section">
+            <div class="section-header">
+                <span class="section-tag">// SELECTED PROJECTS</span>
+                <h2 class="section-title">Featured <span class="gradient-text">Projects & Builds</span></h2>
+                <p class="section-subtitle">A selection of platforms and systems I have designed and developed.</p>
+            </div>
+            <div class="projects-grid-2x2">
+                <div class="project-card glass-card" data-project-id="alberia">
+                    <div class="project-header-bar"><span class="project-category">GAME ARCHIVE PLATFORM</span><span class="p-link-icon">✦ ALBERIA</span></div>
+                    <h3 class="project-name">ALBERIA — Game Archive</h3>
+                    <p class="project-description">A gaming platform designed as a rich archive and discovery hub for a wide range of video games. The experience brings game titles together in an organized catalog with dedicated game pages, descriptions, visual media, categories, and convenient browsing. The project focuses on making a broad game library easy to explore, discover, and navigate while providing a unified place for gaming content.</p>
+                    <div class="project-stack"><span>Web Development</span><span>Game Catalog</span><span>UI/UX</span><span>Archive Platform</span></div>
+                </div>
+                <div class="project-card glass-card" data-project-id="gaming-shop">
+                    <div class="project-header-bar"><span class="project-category">GAMING E-COMMERCE</span><span class="p-link-icon">✦ SHOP SYSTEM</span></div>
+                    <h3 class="project-name">Gaming Currency Shop</h3>
+                    <p class="project-description">A specialized online store for game-related digital currencies, including Call of Duty CP, gems, coins, and other in-game balances. The platform is paired with a Telegram bot that helps customers submit orders and streamlines order registration. The system concept brings product presentation, customer requests, and order handling into a connected shopping workflow.</p>
+                    <div class="project-stack"><span>E-Commerce</span><span>Telegram Bot</span><span>Order Management</span><span>Web Platform</span></div>
+                </div>
+                <div class="project-card glass-card" data-project-id="hacker-platform">
+                    <div class="project-header-bar"><span class="project-category">CYBER COLLABORATION PLATFORM</span><span class="p-link-icon">✦ COMMUNITY</span></div>
+                    <h3 class="project-name">Hacker Community Platform</h3>
+                    <p class="project-description">A dedicated collaborative environment for hackers, developers, and security-minded technologists to gather, code, exchange ideas, and work together. The platform is envisioned around technical discussions, collective problem-solving, sharing knowledge, and coordinating ambitious projects—helping individuals combine their expertise to build larger and more complex systems together.</p>
+                    <div class="project-stack"><span>Community Platform</span><span>Collaboration</span><span>Programming</span><span>Cybersecurity</span></div>
+                </div>
+                <div class="project-card glass-card" data-project-id="nila-agent">
+                    <div class="project-header-bar"><span class="project-category">AI DESKTOP AGENT</span><span class="p-link-icon">✦ JARVIS CONCEPT</span></div>
+                    <h3 class="project-name">Nila — Intelligent Desktop Agent</h3>
+                    <p class="project-description">A computer-focused intelligent agent envisioned as an all-purpose assistant inspired by JARVIS from Iron Man. It is designed to assist with programming and general PC workflows, interpret user requests, support task execution, interact with desktop tools, and automate repetitive operations. The long-term concept is a flexible assistant that connects coding help with everyday computer productivity.</p>
+                    <div class="project-stack"><span>AI Agent</span><span>Desktop Automation</span><span>Programming Assistant</span><span>Workflow Support</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: Tech Stack Matrix Section -->
+        <section id="skills" class="page-section">
+            <div class="section-header">
+                <span class="section-tag">// TECH ARSENAL</span>
+                <h2 class="section-title">Skills & <span class="gradient-text">Technologies</span></h2>
+                <p class="section-subtitle">Languages, frameworks, and tools I use across ML, backend, and frontend development.</p>
+            </div>
+
+            <div class="skills-filter-tabs">
+                <button class="skill-tab active" data-category="all">All Stack</button>
+                <button class="skill-tab" data-category="languages">Languages</button>
+                <button class="skill-tab" data-category="ai-backend">AI & Backend</button>
+                <button class="skill-tab" data-category="frontend">Frontend & Web</button>
+                <button class="skill-tab" data-category="devops">DevOps & Databases</button>
+            </div>
+
+            <div class="skills-grid" id="skills-container">
+                <!-- Dynamically populated via app.js -->
+            </div>
+        </section>
+
+        <!-- PAGE 6: Nila Interactive Terminal -->
+        <section id="terminal" class="page-section">
+            <div class="section-header">
+                <span class="section-tag">// NILA LAB CONSOLE</span>
+                <h2 class="section-title">Nila's <span class="gradient-text">Interactive Shell</span></h2>
+                <p class="section-subtitle">Explore my profile, projects, and contact details using terminal commands.</p>
+            </div>
+            <div class="terminal-window glass-card">
+                <div class="terminal-header">
+                    <div class="terminal-buttons"><span class="t-btn btn-close"></span><span class="t-btn btn-minimize"></span><span class="t-btn btn-maximize"></span></div>
+                    <div class="terminal-title">nila@cyber: ~ (zsh)</div>
+                </div>
+                <div class="terminal-body" id="terminal-body">
+                    <div class="t-line t-system">NILA Developer Shell Console [v1.0.0]</div>
+                    <div class="t-line t-info">Type <span class="t-cmd">'help'</span> to see available commands. Try <span class="t-cmd">'about'</span> or <span class="t-cmd">'projects'</span>.</div>
+                    <div class="t-line">&nbsp;</div>
+                    <div class="t-input-row"><span class="t-user">nila@cyber ~ %</span><input type="text" id="terminal-input" class="t-input" autocomplete="off" spellcheck="false" placeholder="type 'help'..."></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: Nila Contact Section -->
+        <section id="contact" class="page-section">
+            <div class="section-header">
+                <span class="section-tag">// CONNECT</span>
+                <h2 class="section-title">Let's <span class="gradient-text">Connect</span></h2>
+                <p class="section-subtitle">For project inquiries, collaboration, or professional communication, reach me by email.</p>
+            </div>
+            <div class="contact-container glass-card">
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <p>Feel free to contact me directly via email.</p>
+                    <div class="c-item"><span class="c-icon">📧</span><div class="c-detail"><span class="c-label">Email</span><a href="mailto:x.nefle@gmail.com" class="c-value c-link">x.nefle@gmail.com</a></div></div>
+                </div>
+                <div class="contact-form">
+                    <div class="form-group"><label>Email</label><a href="mailto:x.nefle@gmail.com" class="c-value c-link">x.nefle@gmail.com</a></div>
+                    <a href="mailto:x.nefle@gmail.com" class="btn btn-primary btn-block"><span>Send Email</span> ↗</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Designed & Engineered with ❤️ by <strong>Nila</strong></p>
+            <p class="copyright">© 2026 Nila. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Project Expansion Modal -->
+    <div id="project-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Project Details Modal">
+        <div class="project-modal-card glass-card">
+            <div class="pm-header">
+                <div class="pm-title-group">
+                    <span id="pm-category" class="pm-category">MACHINE LEARNING</span>
+                    <h2 id="pm-title" class="pm-title">Project Name</h2>
+                </div>
+                <button id="pm-close-btn" class="pm-close-btn" aria-label="Close modal">✕</button>
+            </div>
+            <div class="pm-body">
+                <p id="pm-description" class="pm-description"></p>
+                <div class="pm-stats-strip">
+                    <div class="pm-stat"><span class="pm-stat-num" id="pm-stat1">Python 3.12</span><span class="pm-stat-lbl">LANGUAGE</span></div>
+                    <div class="pm-stat"><span class="pm-stat-num" id="pm-stat2">98.4% R²</span><span class="pm-stat-lbl">BENCHMARK</span></div>
+                    <div class="pm-stat"><span class="pm-stat-num" id="pm-stat3">MIT</span><span class="pm-stat-lbl">LICENSE</span></div>
+                </div>
+                <div class="pm-section">
+                    <h4>PROJECT HIGHLIGHTS</h4>
+                    <ul id="pm-highlights" class="pm-highlights-list"></ul>
+                </div>
+                <div class="pm-section">
+                    <h4>TECH STACK & TOOLS</h4>
+                    <div id="pm-stack" class="pm-stack-tags"></div>
+                </div>
+            </div>
+            <div class="pm-footer"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
